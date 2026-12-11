@@ -1,36 +1,57 @@
-ISIC 2019 & Fitzpatrick17k Data Audit, Split Protocol, and Centralised ResNet-18 Baseline
+# ISIC 2019 & Fitzpatrick17k Data Audit and Centralised ResNet-18 Baseline
 
-This repository contains the data audit, deduplication manifests, collection-level federated client definitions, centralised ResNet-18 baseline training, and external skin-tone fairness evaluation on the Fitzpatrick17k dataset.
+This repository contains the data audit, leakage-free splitting pipeline, multi-seed centralised ResNet-18 baseline training, and subgroup fairness evaluation (with 95% bootstrap confidence intervals) across **ISIC 2019** and **Fitzpatrick17k**.
 
-Dataset Versions & Sources
+---
 
-• ISIC 2019 (Training & Internal Evaluation):
-	• Source: Kaggle ISIC 2019 Challenge Dataset (andrewmvd/isic-2019 / official ISIC 2019 release, 25,331 images across 8 diagnostic classes).
-	• Download / Audit Date: November–December 2026.
-• Fitzpatrick17k (External Out-of-Distribution Evaluation):
-	• Source: Hugging Face Mirror (Layered-Labs/Fitzpatrick17k, 16,577 images), verified against the original release MD5 hashes (md5hash column).
-	• Download / Audit Date: November–December 2026.
+## 1. Datasets & Preprocessing
 
-Methodological Justifications & Assumptions
+* **ISIC 2019 (Internal Training & Evaluation):**
+  * **Source:** Kaggle ISIC 2019 Skin Lesion Classification Challenge (`25,331` images across 8 diagnostic classes: `AK`, `BCC`, `BKL`, `DF`, `MEL`, `NV`, `SCC`, `VASC`).
+  * **Leakage & Duplicate Handling:** Exact/near-duplicate images and multi-view lesion groups were clustered prior to splitting so all images belonging to the same lesion/patient group reside strictly within a single split (Train / Validation / Test), preventing data leakage.
+* **Fitzpatrick17k (External Subgroup Generalization Audit):**
+  * **Source:** Hugging Face (`Layered-Labs/Fitzpatrick17k`), mapped to ISIC diagnostic categories and evaluated on the binary clinical triage task (`Malignant_or_Premalignant` vs. `Benign`, N = 561 mapped evaluation samples).
+  * **Skin Tone Grouping:** Stratified by Fitzpatrick Skin Type into three groups: **I–II** (N = 194), **III–IV** (N = 293), and **V–VI** (N = 74).
+* **Federated / Privacy Unit Assumption:**
+  * Because public datasets lack hospital/device identifiers, future federated learning simulations treat **collection-level sources** (e.g., BCN_20000, HAM10000, MSK subsets in ISIC 2019) as proxy institutional clients, while lesion/patient cluster IDs serve as the strict privacy and split boundary.
 
-1. Duplicate Grouping & Leakage-Free Split Protocol:
-	• Exact duplicates (MD5) and near-duplicates (perceptual hash with strict Hamming distance threshold and visual verification) are grouped into connected components so that no lesion or duplicate cluster spans across train, val, or test splits, nor across multiple federated clients.
-2. Collection-Level Federated Client Assumptions:
-	• Client 1 (BCN20000): Inferred from ISIC_ prefix metadata and 1024 × 1024 resolution.
-	• Client 2 (HAM10000): Inferred from metadata and 600 × 450 resolution.
-	• Client 3 (MSK and legacy ISIC archive images, inferred): The 1,258 _downsampled images lack lesion_id metadata; their institutional origin is inferred rather than documented.
-	• Client 4 (Legacy ISIC archive, source unverified): The 826 unassigned legacy images lack lesion_id and verified provenance, exhibiting natural label skew (predominantly MEL and NV).
-3. Diagnosis Crosswalk & External Binary Endpoint:
-	• Non-corresponding diagnoses (Kaposi sarcoma, Epidermal nevus, Becker nevus) are excluded from the ISIC-to-Fitzpatrick17k crosswalk.
-	• External evaluation uses a binary clinical endpoint (Malignant/Premalignant vs. Benign Neoplastic) evaluated across grouped Fitzpatrick skin types (I–II, III–IV, and V–VI) with 95% confidence intervals.
-4. Differential Privacy (DP) Unit:
-	• Example-level DP protects individual images; however, because a single lesion can have multiple dermoscopic images, example-level DP provides weaker protection at the lesion/patient level unless contributions are bounded per lesion.
+---
 
-Repository Structure & Run Order
+## 2. Final 3-Seed Results (Mean ± SD)
 
-Run the notebooks sequentially from a clean session in the following order:
-1. notebooks/01_isic2019_audit.ipynb — Image audit, exact/near-duplicate resolution, leakage-free stratified group split, and collection-level client assignment.
-2. notebooks/02_fitzpatrick17k_audit.ipynb — Fitzpatrick17k MD5 verification, ITA analysis, corrected diagnosis crosswalk, and cross-dataset overlap check.
-3. notebooks/03_centralised_resnet18_baseline.ipynb — Multi-seed (3 seeds) centralised ResNet-18 training on ISIC 2019 and external fairness evaluation on Fitzpatrick17k.
-• manifests/: Cleaned dataset manifests and split assignments.
-• results/: Multi-seed training logs, test confusion matrices, and external skin-tone evaluation tables.
+All models were trained from ImageNet-pretrained **ResNet-18** across **3 random seeds (`Seed 0`, `Seed 1`, `Seed 2`)** and evaluated using 1,000-iteration stratified bootstrap 95% confidence intervals.
+
+### Summary Table (Mean ± SD across Seeds 0, 1, 2)
+
+| Dataset / Subgroup | Samples (N) | Accuracy (Mean ± SD) | Macro F1 (Mean ± SD) |
+| :--- | :---: | :---: | :---: |
+| **ISIC 2019 Test (8-Class)** | — | `0.6875 ± 0.0130` | `0.5469 ± 0.0192` |
+| **Fitzpatrick17k — Skin Type I–II** | 194 | `0.5374 ± 0.0387` | `0.3681 ± 0.0184` |
+| **Fitzpatrick17k — Skin Type III–IV** | 293 | `0.4885 ± 0.0288` | `0.3584 ± 0.0211` |
+| **Fitzpatrick17k — Skin Type V–VI** | 74 | `0.6362 ± 0.0010` | `0.3881 ± 0.0004` |
+
+### Key Findings
+* **Domain Shift:** Centralised ResNet-18 achieves `0.6875` accuracy (`0.5469` Macro F1) on internal ISIC 2019 test data, but drops substantially in Macro F1 (`0.3584–0.3881`) when evaluated externally on Fitzpatrick17k clinical images.
+* **Subgroup Uncertainty:** Skin group **V–VI** (N = 74) exhibits wide per-seed 95% confidence intervals (e.g., `0.5135–0.7432` accuracy in Seed 2) due to severe underrepresentation compared to groups I–II and III–IV.
+
+---
+
+## 3. Repository Structure
+
+```text
+├── notebooks/
+│   ├── 01_isic2019_audit.ipynb                  # ISIC 2019 metadata, class distribution & duplicate audit
+│   ├── 02_fitzpatrick17k_audit.ipynb            # Fitzpatrick17k label mapping & skin-tone distribution audit
+│   ├── 03_centralised_resnet18_baseline.ipynb   # Centralised ResNet-18 training pipeline
+│   └── 04_evaluation_metrics_95ci.ipynb         # Multi-seed bootstrap 95% CI & subgroup evaluation
+├── results/
+│   ├── FINAL_ISIC2019_3Seed_All.csv             # Per-seed ISIC 2019 metrics & 95% CIs (Seeds 0, 1, 2)
+│   ├── FINAL_ISIC2019_3Seed_Summary.csv         # Aggregated ISIC 2019 Mean ± SD summary
+│   ├── FINAL_Fitzpatrick17k_3Seed_All.csv       # Per-seed Fitzpatrick17k subgroup metrics & 95% CIs
+│   ├── FINAL_Fitzpatrick17k_3Seed_Summary.csv   # Aggregated Fitzpatrick17k Mean ± SD summary
+│   ├── fitzpatrick17k_external_predictions.csv  # Sample external predictions
+│   └── resnet18_training_history.csv            # Training & validation loss/accuracy curves
+└── README.md
+```
+
+
