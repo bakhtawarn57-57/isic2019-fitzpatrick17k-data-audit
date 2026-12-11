@@ -1,0 +1,10 @@
+Metric,Mean_SD
+Balanced_Accuracy,0.6179 ± 0.0066
+Recall_AK,0.4828 ± 0.0807
+Recall_BCC,0.6850 ± 0.0000
+Recall_BKL,0.5481 ± 0.0321
+Recall_DF,0.5432 ± 0.0855
+Recall_MEL,0.6227 ± 0.0089
+Recall_NV,0.7747 ± 0.0235
+Recall_SCC,0.4065 ± 0.0493
+Recall_VASC,0.8800 ± 0.0000
