@@ -1,0 +1,2 @@
+Dataset,Seeds,Accuracy_Mean_SD,Macro_F1_Mean_SD
+ISIC2019_Test,"0, 1, 2",0.6875 ± 0.0130,0.5469 ± 0.0192
