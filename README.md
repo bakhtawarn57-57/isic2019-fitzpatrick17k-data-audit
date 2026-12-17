@@ -7,22 +7,24 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 ## 1. Dataset Integrity & Deduplication Audit
 
 ### 1.1 Within-Dataset & Cross-Dataset Deduplication
-- **ISIC 2019 Initial Manifest:** 25,327 images across 8 diagnostic classes (`MEL`, `NV`, `BCC`, `AK`, `BKL`, `DF`, `VASC`, `SCC`).
-- **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **23 mixed-diagnosis clusters (66 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). All 66 conflicting images were excluded to eliminate label noise and cross-split leakage, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
-- **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`):**
-  - **34 / 50 pairs (68.0%)** were visually confirmed as true duplicates/near-duplicates (`Yes`). Every confirmed duplicate belonged to same-diagnosis clusters (`34 / 34 = 100%` of sampled `same_label = TRUE` pairs).
-  - **16 / 50 pairs (32.0%)** were visually distinct lesions (`No`). All 16 non-duplicates came from mixed-diagnosis clusters (`0 / 16` true duplicates), confirming that mixed-label pHash matches represent false-positive hash collisions rather than identical lesions and validating their exclusion.
-- **Cross-Dataset Overlap Removal (ISIC 2019 vs. Fitzpatrick17k):**
-  - Exact MD5 checksum comparison between ISIC 2019 and the Hugging Face Fitzpatrick17k mirror yielded 0 exact byte matches because the Hugging Face mirror stores re-encoded JPEG images.
-  - Perceptual hash (pHash) screening across all **2,225 mapped Fitzpatrick17k images** identified **6 cross-dataset overlapping images** matching ISIC 2019 samples, which were excluded to guarantee zero train/external leakage. This resulted in **2,219 clean Fitzpatrick17k evaluation images** (`1,811` malignant, `408` benign).
+* **ISIC 2019 Initial Manifest:** 25,327 images across 8 diagnostic classes (`MEL`, `NV`, `BCC`, `AK`, `BKL`, `DF`, `VASC`, `SCC`) sourced from the Kaggle ISIC 2019 Challenge.
+* **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **23 mixed-diagnosis clusters (66 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). All 66 conflicting images were excluded to eliminate label noise and cross-split leakage, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
+* **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`):**
+  * **34 / 50 pairs (68.0%)** were visually confirmed as true duplicates/near-duplicates (`Yes`). Every confirmed duplicate belonged to same-diagnosis clusters (`34 / 34 = 100%` of sampled `same_label = TRUE` pairs).
+  * **16 / 50 pairs (32.0%)** were visually distinct lesions (`No`). All 16 non-duplicates came from mixed-diagnosis clusters (`0 / 16` true duplicates), confirming that mixed-label pHash matches represent false-positive hash collisions rather than identical lesions and validating their exclusion.
+* **Cross-Dataset Overlap Removal (ISIC 2019 vs. Fitzpatrick17k):**
+  * Sourced from Hugging Face (`Layered-Labs/Fitzpatrick17k`). Exact MD5 checksum comparison between ISIC 2019 and the Hugging Face Fitzpatrick17k mirror yielded 0 exact byte matches because the mirror stores re-encoded JPEG images.
+  * Perceptual hash (pHash) screening across all **2,225 mapped Fitzpatrick17k images** identified **6 cross-dataset overlapping images** matching ISIC 2019 samples, which were excluded to guarantee zero train/external leakage. This resulted in **2,219 clean Fitzpatrick17k evaluation images** (`1,811` malignant, `408` benign).
+* **Federated / Privacy Unit Assumption:**
+  * Because public dermatology datasets lack hospital or device identifiers, upcoming Federated Averaging (FedAvg) simulations treat **collection-level sources** (e.g., BCN_20000, HAM10000, MSK subsets in ISIC 2019) as proxy institutional clients, while lesion/patient pHash cluster IDs serve as the strict privacy and split boundary.
 
 ---
 
 ## 2. Experimental Setup & Reproducibility
 
-- **Architecture & Training:** ImageNet-pretrained **ResNet-18** trained for 10 epochs (`batch_size = 32`, `AdamW`, `lr = 1e-4`, cosine annealing schedule, inverse-frequency class weights) across **3 independent random seeds (`SEED = 0, 1, 2`)**.
-- **Model Selection Rule:** For each seed, validation balanced accuracy was tracked at every epoch and the checkpoint achieving the highest validation balanced accuracy (`best_resnet18_seed{0,1,2}.pt`) was saved and evaluated on the held-out ISIC 2019 test set (`N = 2,663`) and the full clean Fitzpatrick17k external set (`N = 2,219`).
-- **Statistical Uncertainty:** Point estimates are reported directly on the evaluation sets (not bootstrap means), alongside **95% non-parametric bootstrap confidence intervals** computed from the 2.5th and 97.5th percentiles over 2,000 resamples using a fixed random seed (`seed = 42`).
+* **Architecture & Training:** ImageNet-pretrained **ResNet-18** trained for 10 epochs (`batch_size = 32`, `AdamW`, `lr = 1e-4`, cosine annealing schedule, inverse-frequency class weights) across **3 independent random seeds (`SEED = 0, 1, 2`)**.
+* **Model Selection Rule:** For each seed, validation balanced accuracy was tracked at every epoch and the checkpoint achieving the highest validation balanced accuracy (`best_resnet18_seed{0,1,2}.pt`) was saved and evaluated on the held-out ISIC 2019 test set (`N = 2,663`) and the full clean Fitzpatrick17k external set (`N = 2,219`).
+* **Statistical Uncertainty:** Point estimates are reported directly on the evaluation sets (not bootstrap means), alongside **95% non-parametric bootstrap confidence intervals** computed from the 2.5th and 97.5th percentiles over 2,000 resamples using a fixed random seed (`seed = 42`).
 
 ---
 
@@ -42,6 +44,8 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 
 #### Per-Class Recall on ISIC 2019 Test Set (`N = 2,663`, 3-Seed Mean ± SD)
 Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0145**), and `BCC` (**0.7890 ± 0.0248**), while minority and visually overlapping classes show lower recall—specifically **`AK` (0.3965 ± 0.0374)**, **`DF` (0.4231 ± 0.0000)**, **`SCC` (0.4250 ± 0.0573)**, `BKL` (**0.5777 ± 0.0245**), and **`MEL` (0.5987 ± 0.0436)**.
+
+> **Confusion Matrix:** The 3-seed averaged test confusion matrix is saved at `figures/isic2019_mean_confusion_matrix.png`.
 
 ---
 
@@ -99,9 +103,3 @@ Malignant probability on Fitzpatrick17k is computed by summing predicted softmax
 │   └── isic2019_mean_confusion_matrix.png            # 3-seed mean confusion matrix (N = 2,663)
 └── README.md
 ```
- 
- 
-
-
-
-
