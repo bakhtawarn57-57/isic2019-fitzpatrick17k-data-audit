@@ -1,71 +1,107 @@
-# ISIC 2019 & Fitzpatrick17k Data Audit and Centralised ResNet-18 Baseline
+# ISIC 2019 & Fitzpatrick17k Data Integrity Audit and Centralized ResNet-18 Baseline
 
-This repository contains the data audit, leakage-free splitting pipeline, multi-seed centralised ResNet-18 baseline training, and subgroup fairness evaluation (with 95% bootstrap confidence intervals) across **ISIC 2019** and **Fitzpatrick17k**.
-
----
-
-## 1. Datasets & Preprocessing
-
-* **ISIC 2019 (Internal Training & Evaluation):**
-  * **Source:** Kaggle ISIC 2019 Skin Lesion Classification Challenge (`25,331` images across 8 diagnostic classes: `AK`, `BCC`, `BKL`, `DF`, `MEL`, `NV`, `SCC`, `VASC`).
-  * **Leakage & Duplicate Handling:** Exact/near-duplicate images and multi-view lesion groups were clustered prior to splitting so all images belonging to the same lesion/patient group reside strictly within a single split (Train / Validation / Test), preventing data leakage.
-* **Fitzpatrick17k (External Subgroup Generalization Audit):**
-  * **Source:** Hugging Face (`Layered-Labs/Fitzpatrick17k`), mapped to ISIC diagnostic categories and evaluated on the binary clinical triage task (`Malignant_or_Premalignant` vs. `Benign`, N = 561 mapped evaluation samples).
-  * **Skin Tone Grouping:** Stratified by Fitzpatrick Skin Type into three groups: **I–II** (N = 194), **III–IV** (N = 293), and **V–VI** (N = 74).
-* **Federated / Privacy Unit Assumption:**
-  * Because public datasets lack hospital/device identifiers, future federated learning simulations treat **collection-level sources** (e.g., BCN_20000, HAM10000, MSK subsets in ISIC 2019) as proxy institutional clients, while lesion/patient cluster IDs serve as the strict privacy and split boundary.
+This repository contains the data integrity audit, cleaned dataset manifests, manual near-duplicate verification, and 3-seed centralized ResNet-18 baseline evaluation across **ISIC 2019** (internal test set) and **Fitzpatrick17k** (external cross-skin-tone benchmark), prepared prior to Federated Averaging (FedAvg) experiments.
 
 ---
 
-## 2. Final 3-Seed Results (Mean ± SD)
+## 1. Dataset Integrity & Deduplication Audit
 
-All models were trained from ImageNet-pretrained **ResNet-18** across **3 random seeds (`Seed 0`, `Seed 1`, `Seed 2`)** and evaluated using 1,000-iteration stratified bootstrap 95% confidence intervals.
+### 1.1 Within-Dataset & Cross-Dataset Deduplication
+- **ISIC 2019 Initial Manifest:** 25,327 images across 8 diagnostic classes (`MEL`, `NV`, `BCC`, `AK`, `BKL`, `DF`, `VASC`, `SCC`).
+- **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **23 mixed-diagnosis clusters (66 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). All 66 conflicting images were excluded to eliminate label noise and cross-split leakage, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
+- **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`):**
+  - **34 / 50 pairs (68.0%)** were visually confirmed as true duplicates/near-duplicates (`Yes`). Every confirmed duplicate belonged to same-diagnosis clusters (`34 / 34 = 100%` of sampled `same_label = TRUE` pairs).
+  - **16 / 50 pairs (32.0%)** were visually distinct lesions (`No`). All 16 non-duplicates came from mixed-diagnosis clusters (`0 / 16` true duplicates), confirming that mixed-label pHash matches represent false-positive hash collisions rather than identical lesions and validating their exclusion.
+- **Cross-Dataset Overlap Removal (ISIC 2019 vs. Fitzpatrick17k):**
+  - Exact MD5 checksum comparison between ISIC 2019 and the Hugging Face Fitzpatrick17k mirror yielded 0 exact byte matches because the Hugging Face mirror stores re-encoded JPEG images.
+  - Perceptual hash (pHash) screening across all **2,225 mapped Fitzpatrick17k images** identified **6 cross-dataset overlapping images** matching ISIC 2019 samples, which were excluded to guarantee zero train/external leakage. This resulted in **2,219 clean Fitzpatrick17k evaluation images** (`1,811` malignant, `408` benign).
 
-### Summary Table (Mean ± SD across Seeds 0, 1, 2)
-
-| Dataset / Subgroup | Samples (N) | Accuracy (Mean ± SD) | Macro F1 (Mean ± SD) |
-| :--- | :---: | :---: | :---: |
-| **ISIC 2019 Test (8-Class)** | — | `0.6875 ± 0.0130` | `0.5469 ± 0.0192` |
-| **Fitzpatrick17k — Skin Type I–II** | 194 | `0.5374 ± 0.0387` | `0.3681 ± 0.0184` |
-| **Fitzpatrick17k — Skin Type III–IV** | 293 | `0.4885 ± 0.0288` | `0.3584 ± 0.0211` |
-| **Fitzpatrick17k — Skin Type V–VI** | 74 | `0.6362 ± 0.0010` | `0.3881 ± 0.0004` |
-
-### Key Findings
-* **Domain Shift:** Centralised ResNet-18 achieves `0.6875` accuracy (`0.5469` Macro F1) on internal ISIC 2019 test data, but drops substantially in Macro F1 (`0.3584–0.3881`) when evaluated externally on Fitzpatrick17k clinical images.
-* **Subgroup Uncertainty:** Skin group **V–VI** (N = 74) exhibits wide per-seed 95% confidence intervals (e.g., `0.5135–0.7432` accuracy in Seed 2) due to severe underrepresentation compared to groups I–II and III–IV.
-### ISIC 2019 Balanced Accuracy & Per-Class Recall (Mean ± SD across 3 Seeds)
-
-* **Balanced Accuracy (Mean ± SD):** `0.6179 ± 0.0066`
-* **Melanoma (`MEL`) Recall (Highlighted):** **`0.6227 ± 0.0089`** (Seed 0: `0.6176`, Seed 1: `0.6330`, Seed 2: `0.6176`)
-
-| Diagnostic Class | Recall (Mean ± SD) |
-| :--- | :---: |
-| **AK** (Actinic Keratosis) | `0.4828 ± 0.0807` |
-| **BCC** (Basal Cell Carcinoma) | `0.6850 ± 0.0000` |
-| **BKL** (Benign Keratosis-like Lesions) | `0.5481 ± 0.0321` |
-| **DF** (Dermatofibroma) | `0.5432 ± 0.0855` |
-| **MEL (Melanoma — Highlighted)** | **`0.6227 ± 0.0089`** |
-| **NV** (Melanocytic Nevus) | `0.7747 ± 0.0235` |
-| **SCC** (Squamous Cell Carcinoma) | `0.4065 ± 0.0493` |
-| **VASC** (Vascular Lesions) | `0.8800 ± 0.0000` |
-
-> **Confusion Matrix:** The 3-seed averaged test confusion matrix is saved at `results/FINAL_ISIC2019_3Seed_Confusion_Matrix.png`.
 ---
 
-## 3. Repository Structure
+## 2. Experimental Setup & Reproducibility
+
+- **Architecture & Training:** ImageNet-pretrained **ResNet-18** trained for 10 epochs (`batch_size = 32`, `AdamW`, `lr = 1e-4`, cosine annealing schedule, inverse-frequency class weights) across **3 independent random seeds (`SEED = 0, 1, 2`)**.
+- **Model Selection Rule:** For each seed, validation balanced accuracy was tracked at every epoch and the checkpoint achieving the highest validation balanced accuracy (`best_resnet18_seed{0,1,2}.pt`) was saved and evaluated on the held-out ISIC 2019 test set (`N = 2,663`) and the full clean Fitzpatrick17k external set (`N = 2,219`).
+- **Statistical Uncertainty:** Point estimates are reported directly on the evaluation sets (not bootstrap means), alongside **95% non-parametric bootstrap confidence intervals** computed from the 2.5th and 97.5th percentiles over 2,000 resamples using a fixed random seed (`seed = 42`).
+
+---
+
+## 3. Centralized ResNet-18 Baseline Results (3-Seed Mean ± SD)
+
+### 3.1 ISIC 2019 Internal Test Set (`N = 2,663`)
+
+| Evaluation Task | Metric | 3-Seed Mean ± SD |
+| :--- | :--- | :---: |
+| **8-Class Multi-Class** | Balanced Accuracy | **0.6118 ± 0.0168** |
+| **8-Class Multi-Class** | Macro-F1 | **0.5625 ± 0.0275** |
+| **8-Class Multi-Class** | Macro-AUROC (OvR) | **0.9243 ± 0.0021** |
+| **Binary (Malignant vs. Benign)** | Sensitivity | **0.8168 ± 0.0117** |
+| **Binary (Malignant vs. Benign)** | Specificity | **0.8349 ± 0.0076** |
+| **Binary (Malignant vs. Benign)** | Balanced Accuracy | **0.8259 ± 0.0021** |
+| **Binary (Malignant vs. Benign)** | AUROC | **0.9061 ± 0.0019** |
+
+#### Per-Class Recall on ISIC 2019 Test Set (`N = 2,663`, 3-Seed Mean ± SD)
+Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0145**), and `BCC` (**0.7890 ± 0.0248**), while minority and visually overlapping classes show lower recall—specifically **`AK` (0.3965 ± 0.0374)**, **`DF` (0.4231 ± 0.0000)**, **`SCC` (0.4250 ± 0.0573)**, `BKL` (**0.5777 ± 0.0245**), and **`MEL` (0.5987 ± 0.0436)**.
+
+---
+
+### 3.2 Fitzpatrick17k Clean External Evaluation by Skin-Type Group (`N = 2,219`)
+
+Malignant probability on Fitzpatrick17k is computed by summing predicted softmax probabilities across the four malignant classes (`MEL + BCC + AK + SCC`, threshold = `0.5`).
+
+| Fitzpatrick Group | Total (`N`) | Malignant (`n`) | Benign (`n`) | Sensitivity (Mean ± SD) | Specificity (Mean ± SD) | Balanced Acc (Mean ± SD) | AUROC (Mean ± SD) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ALL (Clean External)** | **2,219** | 1,811 | 408 | **0.4246 ± 0.0370** | **0.7810 ± 0.0520** | **0.6028 ± 0.0124** | **0.6560 ± 0.0115** |
+| **Type I–II (Light)** | **1,210** | 985 | 225 | **0.4135 ± 0.0340** | **0.8044 ± 0.0513** | **0.6090 ± 0.0182** | **0.6715 ± 0.0157** |
+| **Type III–IV (Medium)** | **728** | 589 | 139 | **0.4018 ± 0.0608** | **0.7698 ± 0.0401** | **0.5858 ± 0.0137** | **0.6291 ± 0.0309** |
+| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6667 ± 0.0804** | **0.5717 ± 0.0412** | **0.6063 ± 0.0637** |
+
+#### Between-Group Sensitivity Differences (Point Estimate & 95% Bootstrap CI)
+
+| Seed | Comparison | Sensitivity Difference | 95% Bootstrap CI |
+| :---: | :--- | :---: | :---: |
+| 0 | `I–II` minus `V–VI` | -0.0235 | [-0.1070, 0.0607] |
+| 0 | `I–II` minus `III–IV` | -0.0253 | [-0.0772, 0.0272] |
+| 1 | `I–II` minus `V–VI` | -0.1379 | [-0.2210, -0.0525] |
+| 1 | `I–II` minus `III–IV` | +0.0120 | [-0.0408, 0.0591] |
+| 2 | `I–II` minus `V–VI` | -0.0285 | [-0.1140, 0.0534] |
+| 2 | `I–II` minus `III–IV` | +0.0485 | [-0.0015, 0.0959] |
+
+---
+
+### 3.3 Key Takeaways (Like-for-Like Binary Comparison)
+1. **Substantial External Domain Shift:** Comparing identical binary malignant-vs-benign metrics, ResNet-18 drops from **0.8259 ± 0.0021** Balanced Accuracy (**0.9061 ± 0.0019** AUROC) on ISIC 2019 (`N = 2,663`) to **0.6028 ± 0.0124** Balanced Accuracy (**0.6560 ± 0.0115** AUROC) on Fitzpatrick17k (`N = 2,219`).
+2. **Skin-Tone Generalization & Calibration Gap:** Both AUROC (**0.6715** on Type I–II → **0.6291** on Type III–IV → **0.6063** on Type V–VI) and Balanced Accuracy (**0.6090** → **0.5858** → **0.5717**) degrade systematically on darker skin tones, while specificity drops sharply on Type V–VI (**0.6667** vs. **0.8044** on Type I–II).
+
+---
+
+## 4. Repository Structure
 
 ```text
 ├── notebooks/
-│   ├── 01_isic2019_audit.ipynb                  # ISIC 2019 metadata, class distribution & duplicate audit
-│   ├── 02_fitzpatrick17k_audit.ipynb            # Fitzpatrick17k label mapping & skin-tone distribution audit
-│   ├── 03_centralised_resnet18_baseline.ipynb   # Centralised ResNet-18 training pipeline
-│   └── 04_evaluation_metrics_95ci.ipynb         # Multi-seed bootstrap 95% CI & subgroup evaluation
+│   ├── step1_Audit_and_checks.ipynb                  # Initial pHash & split leakage audit
+│   ├── step2_clean_manifest_and_check.ipynb          # Removal of 66 mixed-label ISIC & 6 overlapping Fitz images
+│   ├── step3_train_resnet18_3seeds.ipynb             # Clean 3-seed (0, 1, 2) ResNet-18 training & inference
+│   └── step4_clean_evaluation.ipynb                  # Point estimates, 95% bootstrap CIs, & confusion matrix
+├── manifests/
+│   ├── CLEAN_ISIC2019_FEDERATED_SPLIT_MANIFEST.csv   # 25,261 clean ISIC 2019 images (train/val/test)
+│   ├── CLEAN_FITZPATRICK17K_MAPPED.csv               # 2,219 clean external Fitzpatrick17k images
+│   └── visual_check_50_pairs_filled.csv              # 50-pair manual duplicate check (34 Yes, 16 No)
 ├── results/
-│   ├── FINAL_ISIC2019_3Seed_All.csv             # Per-seed ISIC 2019 metrics & 95% CIs (Seeds 0, 1, 2)
-│   ├── FINAL_ISIC2019_3Seed_Summary.csv         # Aggregated ISIC 2019 Mean ± SD summary
-│   ├── FINAL_Fitzpatrick17k_3Seed_All.csv       # Per-seed Fitzpatrick17k subgroup metrics & 95% CIs
-│   ├── FINAL_Fitzpatrick17k_3Seed_Summary.csv   # Aggregated Fitzpatrick17k Mean ± SD summary
-│   ├── fitzpatrick17k_external_predictions.csv  # Sample external predictions
-│   └── resnet18_training_history.csv            # Training & validation loss/accuracy curves
+│   ├── training_history_seed0.csv                    # Per-epoch loss & validation metrics (Seed 0)
+│   ├── training_history_seed1.csv                    # Per-epoch loss & validation metrics (Seed 1)
+│   ├── training_history_seed2.csv                    # Per-epoch loss & validation metrics (Seed 2)
+│   ├── isic2019_test_3seed_metrics.csv               # ISIC 2019 multi-class & binary metrics + 95% CIs
+│   ├── isic2019_per_class_recall_3seeds.csv          # ISIC 2019 per-class recall across all 3 seeds
+│   ├── fitzpatrick17k_skin_group_3seed_metrics.csv   # Fitzpatrick17k metrics by skin group + 95% CIs
+│   └── fitzpatrick17k_sensitivity_diff_95ci.csv      # Between-group sensitivity differences + 95% CIs
+├── figures/
+│   └── isic2019_mean_confusion_matrix.png            # 3-seed mean confusion matrix (N = 2,663)
 └── README.md
 ```
+ 
+ 
+
+
+
+
