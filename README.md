@@ -104,12 +104,15 @@ Malignant probability on Fitzpatrick17k is computed by summing predicted softmax
 ```
 ## 5. FedAvg Deliverables & Deduplicated External Evaluation
 
-- **External manifest update:** `manifests/CLEAN_FITZPATRICK17K_MAPPED.csv` is deduplicated from `2,219` to **`N = 2,216`** images after resolving three duplicate `computed_md5` pairs.
-- **Saved checkpoints (3 seeds):**
-  - `best_resnet18_seed0.pt`
-  - `best_resnet18_seed1.pt`
-  - `best_resnet18_seed2.pt`
-- **Prediction files:** Six saved prediction CSVs used to regenerate Fitzpatrick17k result tables and 95% bootstrap confidence intervals without retraining.
+- **Deduplicated external manifest (`N = 2,216`):** `manifests/CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv` resolves the 3 duplicate `computed_md5` pairs (6 `dermaamin` SCC rows) from the earlier `N = 2,219` manifest (`manifests/CLEAN_FITZPATRICK17K_MAPPED.csv`, kept for the 18 Dec record). The resolution log is saved in `manifests/fitzpatrick17k_3_duplicate_md5_resolution.csv`.
+- **Regenerated external metrics (`N = 2,216`):** `results/fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` reports per-seed (`0`, `1`, `2`) metrics and 95% bootstrap CIs across `I-II` (`1,209`), `III-IV` (`727`), `V-VI` (`189`), `Unknown (-1)` (`91`), and `ALL` (`2,216`; `1,808` malignant/premalignant, `408` benign). The earlier `results/fitzpatrick17k_skin_group_3seed_metrics.csv` (`N = 2,219`) is retained for audit history.
+- **Saved checkpoints (3 seeds, `best_val_bal_acc` rule):**
+  - `best_resnet18_seed0.pt` (epoch 8)
+  - `best_resnet18_seed1.pt` (epoch 10)
+  - `best_resnet18_seed2.pt` (epoch 6)
+- **Prediction files:** Six saved prediction CSVs (3 ISIC 2019 test + 3 Fitzpatrick17k, seeds `0`, `1`, `2`) are stored under `results/predictions/` and were used to regenerate the `N = 2,216` external tables without retraining.
 -
-└── README.md
+
+
+
 ```
