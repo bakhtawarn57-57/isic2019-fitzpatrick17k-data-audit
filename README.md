@@ -101,5 +101,15 @@ Malignant probability on Fitzpatrick17k is computed by summing predicted softmax
 │   └── fitzpatrick17k_sensitivity_diff_95ci.csv      # Between-group sensitivity differences + 95% CIs
 ├── figures/
 │   └── isic2019_mean_confusion_matrix.png            # 3-seed mean confusion matrix (N = 2,663)
+```
+## 5. FedAvg Deliverables & Deduplicated External Evaluation
+
+- **External manifest update:** `manifests/CLEAN_FITZPATRICK17K_MAPPED.csv` is deduplicated from `2,219` to **`N = 2,216`** images after resolving three duplicate `computed_md5` pairs.
+- **Saved checkpoints (3 seeds):**
+  - `best_resnet18_seed0.pt`
+  - `best_resnet18_seed1.pt`
+  - `best_resnet18_seed2.pt`
+- **Prediction files:** Six saved prediction CSVs used to regenerate Fitzpatrick17k result tables and 95% bootstrap confidence intervals without retraining.
+-
 └── README.md
 ```
