@@ -64,19 +64,30 @@ Malignant or premalignant probability on Fitzpatrick17k is computed by summing p
 * The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and `Type V–VI` contains only **38** benign images. Skin-type groups also differ in source composition.
 * For the cross-group duplicate pair, the `scale-2` row was retained and the `scale-4` row was dropped because the `centaur` estimate (`2`) agreed with the retained row, moving one image out of `Type III–IV`.
 * Across the three skin-type groups, only **specificity** decreases monotonically in every seed (`sensitivity` and `balanced accuracy` are non-monotone in all three seeds, and `AUROC` is non-monotone in seed 1).
-*
+#### Between-Group Differences: Sensitivity, Specificity, and AUROC (`N = 2,216`, Point Estimate & 95% Bootstrap CI)
 
-#### Between-Group Sensitivity Differences (Point Estimate & 95% Bootstrap CI)
+Computed from `results/predictions/fitzpatrick17k_predictions_dedup2216_seed{0,1,2}.csv` (`2,000` group-level bootstrap resamples, `seed = 42`; saved in `results/fitzpatrick17k_between_group_diff_95ci_dedup2216.csv`).
 
-| Seed | Comparison | Sensitivity Difference | 95% Bootstrap CI |
-| :---: | :--- | :---: | :---: |
-| 0 | `I–II` minus `V–VI` | -0.0235 | [-0.1070, 0.0607] |
-| 0 | `I–II` minus `III–IV` | -0.0253 | [-0.0772, 0.0272] |
-| 1 | `I–II` minus `V–VI` | -0.1379 | [-0.2210, -0.0525] |
-| 1 | `I–II` minus `III–IV` | +0.0120 | [-0.0408, 0.0591] |
-| 2 | `I–II` minus `V–VI` | -0.0285 | [-0.1140, 0.0534] |
-| 2 | `I–II` minus `III–IV` | +0.0485 | [-0.0015, 0.0959] |
-
+| Seed | Comparison | Metric | Diff | 95% CI |
+| :---: | :--- | :--- | :---: | :---: |
+| 0 | `I-II` minus `V-VI` | Sensitivity | -0.0230 | [-0.1107, 0.0631] |
+| 0 | `I-II` minus `V-VI` | Specificity | +0.1677 | [0.0005, 0.3455] |
+| 0 | `I-II` minus `V-VI` | AUROC | +0.1270 | [0.0200, 0.2317] |
+| 0 | `I-II` minus `III-IV` | Sensitivity | -0.0256 | [-0.0771, 0.0261] |
+| 0 | `I-II` minus `III-IV` | Specificity | +0.0200 | [-0.0752, 0.1126] |
+| 0 | `I-II` minus `III-IV` | AUROC | +0.0093 | [-0.0599, 0.0751] |
+| 1 | `I-II` minus `V-VI` | Sensitivity | -0.1375 | [-0.2179, -0.0480] |
+| 1 | `I-II` minus `V-VI` | Specificity | +0.1380 | [-0.0151, 0.2987] |
+| 1 | `I-II` minus `V-VI` | AUROC | -0.0081 | [-0.1132, 0.1002] |
+| 1 | `I-II` minus `III-IV` | Sensitivity | +0.0134 | [-0.0382, 0.0610] |
+| 1 | `I-II` minus `III-IV` | Specificity | +0.0452 | [-0.0383, 0.1307] |
+| 1 | `I-II` minus `III-IV` | AUROC | +0.0633 | [-0.0022, 0.1277] |
+| 2 | `I-II` minus `V-VI` | Sensitivity | -0.0281 | [-0.1178, 0.0552] |
+| 2 | `I-II` minus `V-VI` | Specificity | +0.1076 | [-0.0312, 0.2665] |
+| 2 | `I-II` minus `V-VI` | AUROC | +0.0777 | [-0.0277, 0.1861] |
+| 2 | `I-II` minus `III-IV` | Sensitivity | +0.0500 | [-0.0025, 0.0977] |
+| 2 | `I-II` minus `III-IV` | Specificity | +0.0387 | [-0.0408, 0.1194] |
+| 2 | `I-II` minus `III-IV` | AUROC | +0.0561 | [-0.0061, 0.1228] |
 ---
 
 ### 3.3 Key Takeaways (Like-for-Like Binary Comparison)
