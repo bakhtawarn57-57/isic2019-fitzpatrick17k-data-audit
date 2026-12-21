@@ -1,0 +1,24 @@
+fitz_md5hash,fitz_label,fitz_mapped_class,isic_image,isic_gt_class,isic_split,hamming_distance
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0012735_downsampled,NV,test,2
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0013257_downsampled,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0013287_downsampled,NV,test,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0014879_downsampled,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0015941_downsampled,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0026110,NV,val,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0027685,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0029294,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0029699,NV,train,2
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0030859,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0031273,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0031485,BKL,test,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0031731,NV,val,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0032336,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0033152,MEL,test,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0067338,NV,train,4
+58e7594f5727cdfc362cf5b071520a1f,dermatofibroma,DF,ISIC_0069433,BCC,train,4
+edb47f0f7a10ad7f4fc60f27094dbecd,seborrheic keratosis,BKL,ISIC_0031179,NV,train,4
+aedc43302200cc1743842a25a2e2b34e,halo nevus,NV,ISIC_0030251,NV,train,4
+2e9026dc8e4b4256aaad236b808de767,superficial spreading melanoma ssm,MEL,ISIC_0032145,NV,train,4
+2e9026dc8e4b4256aaad236b808de767,superficial spreading melanoma ssm,MEL,ISIC_0061932,NV,train,4
+cb7085277de61ca9601240e2c242f902,melanoma,MEL,ISIC_0029435,NV,train,4
+30fd701054b889dcde3c3632585fd523,basal cell carcinoma,BCC,ISIC_0010046,NV,train,4
