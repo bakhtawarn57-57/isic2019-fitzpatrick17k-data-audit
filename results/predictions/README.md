@@ -1,1 +1,4 @@
-
+This directory stores the six per-seed test prediction CSVs from the clean 3-seed centralised ResNet-18 baseline (seeds 0, 1, and 2, run in `step3_clean_3seed_outputs` using `best_resnet18_seed{0,1,2}.pt`).
+The three ISIC 2019 files (`isic2019_test_predictions_seed{0,1,2}.csv`, 2,663 rows each on the frozen clean test split) contain 11 columns: `image`, `gt_class`, `pred_class`, and the eight class probabilities (`prob_MEL`, `prob_NV`, `prob_BCC`, `prob_AK`, `prob_BKL`, `prob_DF`, `prob_VASC`, `prob_SCC`).
+The three Fitzpatrick17k files (`fitzpatrick17k_predictions_dedup2216_seed{0,1,2}.csv`) store the per-image external evaluation predictions aligned with the deduplicated manifest `manifests/CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv` (`N = 2,216`).
+The ISIC 2019 files regenerate `results/isic2019_test_3seed_metrics.csv` and `results/isic2019_per_class_recall_3seeds.csv`, while the Fitzpatrick17k files regenerate `results/fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv`.
