@@ -1,0 +1,19 @@
+seed,comparison,metric,diff,ci_low,ci_high
+0,I-II minus V-VI,Sensitivity,-0.023,-0.1107,0.0631
+0,I-II minus V-VI,Specificity,0.1677,0.0005,0.3455
+0,I-II minus V-VI,AUROC,0.127,0.02,0.2317
+0,I-II minus III-IV,Sensitivity,-0.0256,-0.0771,0.0261
+0,I-II minus III-IV,Specificity,0.02,-0.0752,0.1126
+0,I-II minus III-IV,AUROC,0.0093,-0.0599,0.0751
+1,I-II minus V-VI,Sensitivity,-0.1375,-0.2179,-0.048
+1,I-II minus V-VI,Specificity,0.138,-0.0151,0.2987
+1,I-II minus V-VI,AUROC,-0.0081,-0.1132,0.1002
+1,I-II minus III-IV,Sensitivity,0.0134,-0.0382,0.061
+1,I-II minus III-IV,Specificity,0.0452,-0.0383,0.1307
+1,I-II minus III-IV,AUROC,0.0633,-0.0022,0.1277
+2,I-II minus V-VI,Sensitivity,-0.0281,-0.1178,0.0552
+2,I-II minus V-VI,Specificity,0.1076,-0.0312,0.2665
+2,I-II minus V-VI,AUROC,0.0777,-0.0277,0.1861
+2,I-II minus III-IV,Sensitivity,0.05,-0.0025,0.0977
+2,I-II minus III-IV,Specificity,0.0387,-0.0408,0.1194
+2,I-II minus III-IV,AUROC,0.0561,-0.0061,0.1228
