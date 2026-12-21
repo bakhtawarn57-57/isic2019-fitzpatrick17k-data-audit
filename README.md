@@ -8,8 +8,8 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 
 ### 1.1 Within-Dataset & Cross-Dataset Deduplication
 * **ISIC 2019 Initial Manifest:** 25,327 images across 8 diagnostic classes (`MEL`, `NV`, `BCC`, `AK`, `BKL`, `DF`, `VASC`, `SCC`) sourced from the Kaggle ISIC 2019 Challenge.
-* **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **23 mixed-diagnosis clusters (66 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). All 66 conflicting images were excluded to eliminate label noise and cross-split leakage, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
-* **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`):**
+* **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **23 mixed-diagnosis clusters (66 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). As a conservative choice to avoid label noise and cross-split leakage, all 66 conflicting images were excluded, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
+* **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`, unblinded):**
   * **34 / 50 pairs (68.0%)** were visually confirmed as true duplicates/near-duplicates (`Yes`). Every confirmed duplicate belonged to same-diagnosis clusters (`34 / 34 = 100%` of sampled `same_label = TRUE` pairs).
   * **16 / 50 pairs (32.0%)** were visually distinct lesions (`No`). All 16 non-duplicates came from mixed-diagnosis clusters (`0 / 16` true duplicates), confirming that mixed-label pHash matches represent false-positive hash collisions rather than identical lesions and validating their exclusion.
 * **Cross-Dataset Overlap Removal (ISIC 2019 vs. Fitzpatrick17k):**
@@ -49,16 +49,22 @@ Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0
 
 ---
 
-### 3.2 Fitzpatrick17k Clean External Evaluation by Skin-Type Group (`N = 2,219`)
+### 3.2 Fitzpatrick17k Clean External Evaluation by Skin-Type Group (`N = 2,216`)
 
-Malignant probability on Fitzpatrick17k is computed by summing predicted softmax probabilities across the four malignant classes (`MEL + BCC + AK + SCC`, threshold = `0.5`).
+Malignant or premalignant probability on Fitzpatrick17k is computed by summing predicted softmax probabilities across the four malignant or premalignant classes (`MEL`, `BCC`, `AK`, `SCC`, threshold = `0.5`). Deduplication changed no mean by more than `0.0005` relative to the earlier `N = 2,219` files (kept for audit history only): `ALL` sensitivity moved from `0.4246` to `0.4244`, `Type I–II` AUROC from `0.6715` to `0.6719`, `Type III–IV` balanced accuracy from `0.5858` to `0.5856`, and `Type V–VI` remained unchanged to three decimals.
 
-| Fitzpatrick Group | Total (`N`) | Malignant (`n`) | Benign (`n`) | Sensitivity (Mean ± SD) | Specificity (Mean ± SD) | Balanced Acc (Mean ± SD) | AUROC (Mean ± SD) |
+| Fitzpatrick Group | Total (`N`) | Malignant/Premalignant (`n`) | Benign (`n`) | Sensitivity (Mean ± SD) | Specificity (Mean ± SD) | Balanced Accuracy (Mean ± SD) | AUROC (Mean ± SD) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ALL (Clean External)** | **2,219** | 1,811 | 408 | **0.4246 ± 0.0370** | **0.7810 ± 0.0520** | **0.6028 ± 0.0124** | **0.6560 ± 0.0115** |
-| **Type I–II (Light)** | **1,210** | 985 | 225 | **0.4135 ± 0.0340** | **0.8044 ± 0.0513** | **0.6090 ± 0.0182** | **0.6715 ± 0.0157** |
-| **Type III–IV (Medium)** | **728** | 589 | 139 | **0.4018 ± 0.0608** | **0.7698 ± 0.0401** | **0.5858 ± 0.0137** | **0.6291 ± 0.0309** |
-| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6667 ± 0.0804** | **0.5717 ± 0.0412** | **0.6063 ± 0.0637** |
+| **ALL (Clean External)** | **2,216** | 1,808 | 408 | **0.4244 ± 0.0374** | **0.7810 ± 0.0520** | **0.6027 ± 0.0124** | **0.6560 ± 0.0117** |
+| **Type I–II (Light)** | **1,209** | 984 | 225 | **0.4140 ± 0.0341** | **0.8044 ± 0.0512** | **0.6092 ± 0.0181** | **0.6719 ± 0.0151** |
+| **Type III–IV (Medium)** | **727** | 588 | 139 | **0.4013 ± 0.0619** | **0.7698 ± 0.0401** | **0.5856 ± 0.0142** | **0.6290 ± 0.0313** |
+| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6666 ± 0.0804** | **0.5718 ± 0.0412** | **0.6260 ± 0.0361** |
+
+*Notes:*
+* The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and `Type V–VI` contains only **38** benign images. Skin-type groups also differ in source composition.
+* For the cross-group duplicate pair, the `scale-2` row was retained and the `scale-4` row was dropped because the `centaur` estimate (`2`) agreed with the retained row, moving one image out of `Type III–IV`.
+* Across the three skin-type groups, only **specificity** decreases monotonically in every seed (`sensitivity` and `balanced accuracy` are non-monotone in all three seeds, and `AUROC` is non-monotone in seed 1).
+*
 
 #### Between-Group Sensitivity Differences (Point Estimate & 95% Bootstrap CI)
 
@@ -74,8 +80,9 @@ Malignant probability on Fitzpatrick17k is computed by summing predicted softmax
 ---
 
 ### 3.3 Key Takeaways (Like-for-Like Binary Comparison)
-1. **Substantial External Domain Shift:** Comparing identical binary malignant-vs-benign metrics, ResNet-18 drops from **0.8259 ± 0.0021** Balanced Accuracy (**0.9061 ± 0.0019** AUROC) on ISIC 2019 (`N = 2,663`) to **0.6028 ± 0.0124** Balanced Accuracy (**0.6560 ± 0.0115** AUROC) on Fitzpatrick17k (`N = 2,219`).
-2. **Skin-Tone Generalization & Calibration Gap:** Both AUROC (**0.6715** on Type I–II → **0.6291** on Type III–IV → **0.6063** on Type V–VI) and Balanced Accuracy (**0.6090** → **0.5858** → **0.5717**) degrade systematically on darker skin tones, while specificity drops sharply on Type V–VI (**0.6667** vs. **0.8044** on Type I–II).
+1. **Substantial External Domain Shift:** Comparing identical binary malignant or premalignant versus benign metrics, ResNet-18 drops from **0.8259 ± 0.0021** Balanced Accuracy (**0.9061 ± 0.0019** AUROC) on ISIC 2019 (`N = 2,663`) to **0.6027 ± 0.0124** Balanced Accuracy (**0.6560 ± 0.0117** AUROC) on Fitzpatrick17k (`N = 2,216`).
+2. **Skin-Tone Generalization Patterns:** Across the three skin-type groups (`Type I–II`, `Type III–IV`, `Type V–VI`), only **specificity** decreases monotonically in every seed (mean **0.8044** → **0.7698** → **0.6666**); sensitivity and balanced accuracy are non-monotone in all three seeds, and AUROC is non-monotone in seed 1. Skin-type groups also differ in source composition, and `Type V–VI` contains only **38** benign images.
+ 
 
 ---
 
@@ -106,10 +113,10 @@ Malignant probability on Fitzpatrick17k is computed by summing predicted softmax
 
 - **Deduplicated external manifest (`N = 2,216`):** `manifests/CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv` resolves the 3 duplicate `computed_md5` pairs (6 `dermaamin` SCC rows) from the earlier `N = 2,219` manifest (`manifests/CLEAN_FITZPATRICK17K_MAPPED.csv`, kept for the 18 Dec record). The resolution log is saved in `manifests/fitzpatrick17k_3_duplicate_md5_resolution.csv`.
 - **Regenerated external metrics (`N = 2,216`):** `results/fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` reports per-seed (`0`, `1`, `2`) metrics and 95% bootstrap CIs across `I-II` (`1,209`), `III-IV` (`727`), `V-VI` (`189`), `Unknown (-1)` (`91`), and `ALL` (`2,216`; `1,808` malignant/premalignant, `408` benign). The earlier `results/fitzpatrick17k_skin_group_3seed_metrics.csv` (`N = 2,219`) is retained for audit history.
-- **Saved checkpoints (3 seeds, `best_val_bal_acc` rule):**
-  - `best_resnet18_seed0.pt` (epoch 8)
-  - `best_resnet18_seed1.pt` (epoch 10)
-  - `best_resnet18_seed2.pt` (epoch 6)
+* **Saved checkpoints (3 seeds, `best_val_bal_acc` rule, release `v1.0-centralised-baseline`):**
+  * `best_resnet18_seed0.pt` (epoch 8) — `44803211 bytes`, `sha256:d1f9f07aad553504642f929521fb8c16973bcf58d07d1ff431f89803754c348dc`
+  * `best_resnet18_seed1.pt` (epoch 10) — `44803211 bytes`, `sha256:9fc9159886a639d779795b13beef3228cf521ced89c71f4d133c967d554835`
+  * `best_resnet18_seed2.pt` (epoch 6) — `44803211 bytes`, `sha256:e720476328041bce2615eb56ff64e10b6b37f9bfdc8cedff908988d466f4b`
 - **Prediction files:** Six saved prediction CSVs (3 ISIC 2019 test + 3 Fitzpatrick17k, seeds `0`, `1`, `2`) are stored under `results/predictions/` and were used to regenerate the `N = 2,216` external tables without retraining.
 -
 
