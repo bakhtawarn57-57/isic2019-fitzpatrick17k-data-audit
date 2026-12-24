@@ -17,4 +17,3 @@ seed,comparison,metric,diff,ci_low,ci_high
 2,I-II minus III-IV,Sensitivity,0.05,-0.0025,0.0977
 2,I-II minus III-IV,Specificity,0.0387,-0.0408,0.1194
 2,I-II minus III-IV,AUROC,0.0561,-0.0061,0.1228
-
