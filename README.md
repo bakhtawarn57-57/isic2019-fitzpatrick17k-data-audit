@@ -58,7 +58,7 @@ Malignant or premalignant probability on Fitzpatrick17k is computed by summing p
 | **ALL (Clean External)** | **2,216** | 1,808 | 408 | **0.4244 ± 0.0374** | **0.7810 ± 0.0520** | **0.6027 ± 0.0124** | **0.6560 ± 0.0117** |
 | **Type I–II (Light)** | **1,209** | 984 | 225 | **0.4140 ± 0.0341** | **0.8044 ± 0.0512** | **0.6092 ± 0.0181** | **0.6719 ± 0.0151** |
 | **Type III–IV (Medium)** | **727** | 588 | 139 | **0.4013 ± 0.0619** | **0.7698 ± 0.0401** | **0.5856 ± 0.0142** | **0.6290 ± 0.0313** |
-| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6666 ± 0.0804** | **0.5718 ± 0.0412** | **0.6260 ± 0.0361** |
+| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6666 ± 0.0804** | **0.5718 ± 0.0412** | **0.6063 ± 0.0637** |
 
 *Notes:*
 * The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and `Type V–VI` contains only **38** benign images. Skin-type groups also differ in source composition.
