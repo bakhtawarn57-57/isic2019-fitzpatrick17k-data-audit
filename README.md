@@ -65,6 +65,9 @@ Malignant or premalignant probability on Fitzpatrick17k is computed by summing p
 * The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and specificity comparisons must account for the **38** benign images in `Type V–VI` alongside differences in source composition between groups.
 * For the cross-group duplicate pair, the `scale-2` row was retained and the `scale-4` row was dropped because the `centaur` estimate (`2`) agreed with the retained row, moving one image out of `Type III–IV`.
 * Across the three skin-type groups, only **specificity** decreases monotonically in every seed (`sensitivity` and `balanced accuracy` are non-monotone in all three seeds, and `AUROC` is non-monotone in seed 1), keeping in view the **38** benign images in `Type V–VI` and source-composition differences between groups.
+* * Of the 18 between-group differences reported, only 3 exclude zero: seed-0 specificity (barely, lower bound +0.0005), seed-0 AUROC, and seed-1 sensitivity (in the opposite direction, with V–VI higher than I–II).
+* Any interpretation of the specificity gap must be read alongside the small benign sample in Type V–VI (38 benign images) and differences in source composition across skin-type groups.
+*
 
 #### Between-Group Differences: Sensitivity, Specificity, and AUROC (`N = 2,216`, Point Estimate & 95% Bootstrap CI)
 
