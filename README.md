@@ -16,6 +16,7 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 * **Cross-Dataset Overlap Removal (ISIC 2019 vs. Fitzpatrick17k):**
   * Sourced from Hugging Face (`Layered-Labs/Fitzpatrick17k`). Exact MD5 checksum comparison between ISIC 2019 and the Hugging Face Fitzpatrick17k mirror yielded 0 exact byte matches because the mirror stores re-encoded JPEG images.
   * Perceptual hash (pHash, `hash_size = 8`, Hamming distance `<= 4`) screening across all **2,225 mapped Fitzpatrick17k images** flagged **23 candidate matches** covering **6 distinct Fitzpatrick17k images** (2 matches at distance 2 and 21 at distance 4; 22 of 23 cross-class, including one dermatofibroma image matching 17 ISIC images across `BCC`, `BKL`, `MEL`, and `NV` — a distance-4 hash collision rather than a duplicate). All 6 candidates were excluded conservatively without visual confirmation (`2,225 -> 2,219`), and resolving 3 duplicate `computed_md5` pairs (6 `dermaamin` SCC rows) yields the final deduplicated external set of **2,216 clean Fitzpatrick17k evaluation images** (`1,808` malignant or premalignant, `408` benign).
+  * *Regenerated from `manifests/` CSVs via `notebooks/step1_Audit_and_checks.ipynb` and `notebooks/step2_clean_manifest_and_check.ipynb`.*
 * **Federated / Privacy Unit Assumption:**
   * Because public dermatology datasets lack hospital or device identifiers, upcoming Federated Averaging (FedAvg) simulations treat **collection-level sources** (e.g., BCN_20000, HAM10000, MSK subsets in ISIC 2019) as proxy institutional clients, while lesion/patient pHash cluster IDs serve as the strict privacy and split boundary.
 
@@ -43,6 +44,7 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 | **Binary (Malignant or Premalignant vs. Benign)** | Balanced Accuracy | **0.8259 ± 0.0021** |
 | **Binary (Malignant or Premalignant vs. Benign)** | AUROC | **0.9061 ± 0.0019** |
 
+*Regenerated from the three released ResNet-18 checkpoints and committed 2,663-row files in `results/predictions/` without retraining.*
 #### Per-Class Recall on ISIC 2019 Test Set (`N = 2,663`, 3-Seed Mean ± SD)
 Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0145**), and `BCC` (**0.7890 ± 0.0248**), while minority and visually overlapping classes show lower recall—specifically **`AK` (0.3965 ± 0.0374)**, **`DF` (0.4231 ± 0.0000)**, **`SCC` (0.4250 ± 0.0573)**, `BKL` (**0.5777 ± 0.0245**), and **`MEL` (0.5987 ± 0.0436)**.
 
@@ -61,6 +63,7 @@ Malignant or premalignant probability on Fitzpatrick17k is computed by summing p
 | **Type III–IV (Medium)** | **727** | 588 | 139 | **0.4013 ± 0.0619** | **0.7698 ± 0.0401** | **0.5856 ± 0.0142** | **0.6290 ± 0.0313** |
 | **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6666 ± 0.0804** | **0.5718 ± 0.0412** | **0.6063 ± 0.0637** |
 
+*Regenerated from the committed 2,216-image external prediction files via `notebooks/step4_clean_evaluation.ipynb` without retraining.*
 *Notes:*
 * The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and specificity comparisons must account for the **38** benign images in `Type V–VI` alongside differences in source composition between groups.
 * For the cross-group duplicate pair, the `scale-2` row was retained and the `scale-4` row was dropped because the `centaur` estimate (`2`) agreed with the retained row, moving one image out of `Type III–IV`.
