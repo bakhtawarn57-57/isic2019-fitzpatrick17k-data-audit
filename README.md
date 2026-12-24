@@ -125,9 +125,9 @@ Computed from `results/predictions/fitzpatrick17k_predictions_dedup2216_seed{0,1
 - **Deduplicated external manifest (`N = 2,216`):** `manifests/CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv` resolves the 3 duplicate `computed_md5` pairs (6 `dermaamin` SCC rows) from the earlier `N = 2,219` manifest (`manifests/CLEAN_FITZPATRICK17K_MAPPED.csv`, kept for the 18 Dec record). The resolution log is saved in `manifests/fitzpatrick17k_3_duplicate_md5_resolution.csv`.
 - **Regenerated external metrics (`N = 2,216`):** `results/fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` reports per-seed (`0`, `1`, `2`) metrics and 95% bootstrap CIs across `I-II` (`1,209`), `III-IV` (`727`), `V-VI` (`189`), `Unknown (-1)` (`91`), and `ALL` (`2,216`; `1,808` malignant/premalignant, `408` benign). The earlier `results/fitzpatrick17k_skin_group_3seed_metrics.csv` (`N = 2,219`) is retained for audit history.
 * **Saved checkpoints (3 seeds, `best_val_bal_acc` rule, release `v1.0-centralised-baseline`):**
-  * `best_resnet18_seed0.pt` (epoch 8) — `44803211 bytes`, `sha256:d1f9f07aad553504642f929521fb8c16973bcf58d07d1ff431f89803754c348dc`
-  * `best_resnet18_seed1.pt` (epoch 10) — `44803211 bytes`, `sha256:9fc9159886a639d779795b13beef3228cf521ced89c71f4d133c967d554835`
-  * `best_resnet18_seed2.pt` (epoch 6) — `44803211 bytes`, `sha256:e720476328041bce2615eb56ff64e10b6b37f9bfdc8cedff908988d466f4b`
+  *- `best_resnet18_seed0.pt` (epoch 8) — `44803211 bytes`, `sha256:d1f9f07a0da53504642f929521fb8c16973bcf58d07d1ff431f8980374c348dc`
+    - `best_resnet18_seed1.pt` (epoch 10) — `44803211 bytes`, `sha256:9fc91598e6639a779795eb13beefe3228cf521ced89c971f4d133c967d554835`
+    - `best_resnet18_seed2.pt` (epoch 6) — `44803211 bytes`, `sha256:e720476328041bce2615ebe56ff64e10b66b37f9bfd8ccedffb980988d466f4b`
 - **Prediction files:** Six saved prediction CSVs (3 ISIC 2019 test + 3 Fitzpatrick17k, seeds `0`, `1`, `2`) are stored under `results/predictions/` and were used to regenerate the `N = 2,216` external tables without retraining.
 -
 
