@@ -100,3 +100,46 @@ Computed from `results/predictions/fitzpatrick17k_predictions_dedup2216_seed{0,1
 ---
 
 ### 3.3 Key Takeaways (Like-for-Like Binary Comparison)
+1. **Substantial External Domain Shift:** Comparing identical binary malignant or premalignant versus benign metrics, ResNet-18 drops from **0.8259 ± 0.0021** Balanced Accuracy (**0.9061 ± 0.0019** AUROC) on ISIC 2019 (`N = 2,663`) to **0.6027 ± 0.0124** Balanced Accuracy (**0.6560 ± 0.0117** AUROC) on Fitzpatrick17k (`N = 2,216`).
+2. **Skin-Tone Generalization Patterns:** Across the three skin-type groups (`Type I–II`, `Type III–IV`, `Type V–VI`), only **specificity** decreases monotonically in every seed (mean **0.8044** → **0.7698** → **0.6666**); sensitivity and balanced accuracy are non-monotone in all three seeds, and AUROC is non-monotone in seed 1. Of the 18 between-group differences reported, only 3 exclude zero (seed-0 specificity barely at lower bound `+0.0005`, seed-0 AUROC, and seed-1 sensitivity running higher for `Type V–VI` than `Type I–II`). Skin-type groups also differ in source composition, and `Type V–VI` contains only **38** benign images.
+
+---
+
+## 4. Repository Structure
+
+```text
+├── notebooks/
+│   ├── step1_Audit_and_checks.ipynb                  # Initial pHash & split leakage audit
+│   ├── step2_clean_manifest_and_check.ipynb          # Removal of 66 mixed-label ISIC & 6 overlapping Fitz images
+│   ├── step3_train_resnet18_3seeds.ipynb             # Clean 3-seed (0, 1, 2) ResNet-18 training & inference
+│   └── step4_clean_evaluation.ipynb                  # Point estimates, 95% bootstrap CIs, & confusion matrix
+├── manifests/
+│   ├── CLEAN_ISIC2019_FEDERATED_SPLIT_MANIFEST.csv   # 25,261 clean ISIC 2019 images (train/val/test)
+│   ├── mixed_diagnosis_22_clusters.csv               # 66 excluded ISIC 2019 images across 22 mixed-label clusters
+│   ├── CLEAN_FITZPATRICK17K_MAPPED.csv               # 2,219 clean external Fitzpatrick17k images (history)
+│   ├── CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv    # 2,216 deduplicated clean external Fitzpatrick17k images
+│   ├── fitzpatrick17k_3_duplicate_md5_resolution.csv # Resolution log for 3 duplicate computed_md5 pairs
+│   └── visual_check_50_pairs_filled.csv              # 50-pair manual duplicate check (34 Yes, 16 No)
+├── results/
+│   ├── predictions/                                  # 6 saved prediction CSVs (ISIC 2019 + Fitzpatrick17k, seeds 0–2)
+│   ├── training_history_seed0.csv                    # Per-epoch loss & validation metrics (Seed 0)
+│   ├── training_history_seed1.csv                    # Per-epoch loss & validation metrics (Seed 1)
+│   ├── training_history_seed2.csv                    # Per-epoch loss & validation metrics (Seed 2)
+│   ├── isic2019_test_3seed_metrics.csv               # ISIC 2019 multi-class & binary metrics + 95% CIs
+│   ├── isic2019_per_class_recall_3seeds.csv          # ISIC 2019 per-class recall across all 3 seeds
+│   ├── fitzpatrick17k_skin_group_3seed_metrics.csv   # Earlier N = 2,219 skin-group metrics (history)
+│   ├── fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv # Deduplicated N = 2,216 skin-group metrics + 95% CIs
+│   └── fitzpatrick17k_between_group_diff_95ci_dedup2216.csv  # Between-group differences + 95% bootstrap CIs
+└── figures/
+    └── isic2019_mean_confusion_matrix.png            # 3-seed mean confusion matrix (N = 2,663)
+```
+
+## 5. FedAvg Deliverables & Deduplicated External Evaluation
+
+- **Deduplicated external manifest (`N = 2,216`):** `manifests/CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv` resolves the 3 duplicate `computed_md5` pairs (6 `dermaamin` SCC rows) from the earlier `N = 2,219` manifest (`manifests/CLEAN_FITZPATRICK17K_MAPPED.csv`, kept for the 18 Dec record). The resolution log is saved in `manifests/fitzpatrick17k_3_duplicate_md5_resolution.csv`.
+- **Regenerated external metrics (`N = 2,216`):** `results/fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` reports per-seed (`0`, `1`, `2`) metrics and 95% bootstrap CIs across `I-II` (`1,209`), `III-IV` (`727`), `V-VI` (`189`), `Unknown` (`91`), and `ALL` (`2,216`; `1,808` malignant/premalignant, `408` benign). The earlier `results/fitzpatrick17k_skin_group_3seed_metrics.csv` (`N = 2,219`) is retained for audit history.
+- **Saved checkpoints (3 seeds, `best_val_bal_acc` rule, release [`v1.0-centralised-baseline`](https://github.com/bakhtawarn57-57/isic2019-fitzpatrick17k-data-audit/releases/tag/v1.0-centralised-baseline)):**
+  - `best_resnet18_seed0.pt` (epoch 8) — `44803211 bytes`, `sha256:d1f9f07a0da53504642f929521fb8c16973bcf58d07d1ff431f8980374c348dc`
+  - `best_resnet18_seed1.pt` (epoch 10) — `44803211 bytes`, `sha256:9fc91598e6639a779795eb13beefe3228cf521ced89c971f4d133c967d554835`
+  - `best_resnet18_seed2.pt` (epoch 6) — `44803211 bytes`, `sha256:e720476328041bce2615ebe56ff64e10b66b37f9bfd8ccedffb980988d466f4b`
+- **Prediction files:** Six saved prediction CSVs (3 ISIC 2019 test + 3 Fitzpatrick17k, seeds `0`, `1`, `2`) are stored under `results/predictions/` and were used to regenerate the `N = 2,216` external tables without retraining.
