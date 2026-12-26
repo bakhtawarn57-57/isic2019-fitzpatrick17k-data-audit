@@ -8,7 +8,8 @@ This repository contains the data integrity audit, cleaned dataset manifests, ma
 
 ### 1.1 Within-Dataset & Cross-Dataset Deduplication
 * **ISIC 2019 Initial Manifest:** 25,327 images across 8 diagnostic classes (`MEL`, `NV`, `BCC`, `AK`, `BKL`, `DF`, `VASC`, `SCC`) sourced from the Kaggle ISIC 2019 Challenge.
-* **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **22 mixed-diagnosis clusters (66 images)** (`manifests/mixed_diagnosis_22_clusters.csv`) where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). As a conservative choice to avoid label noise and cross-split leakage, all 66 conflicting images were excluded, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
+- **Mixed-Diagnosis Cluster Exclusion:** Perceptual hash (pHash) clustering identified **22 genuine mixed-diagnosis clusters (64 images)** where visually similar images carried conflicting ground-truth labels (`same_label = FALSE`). The repaired manifest (`manifests/mixed_diagnosis_22_clusters.csv`) holds **65 records** (66 physical lines including the header): those **64 images** plus **1 singleton/orphan record** (`ISIC_0069663` in `DUP_GRP_22896`). In total, **66 images** were excluded from the 25,327 initial ISIC 2019 images, yielding **25,261 clean ISIC 2019 images** (`train`: 20,107 | `val`: 2,491 | `test`: 2,663).
+-
 * **50-Pair Manual Visual Verification (`manifests/visual_check_50_pairs_filled.csv`, unblinded):**
   * **34 / 50 pairs (68.0%)** were visually confirmed as true duplicates/near-duplicates (`Yes`). Every confirmed duplicate belonged to same-diagnosis clusters (`34 / 34 = 100%` of sampled `same_label = TRUE` pairs).
   * **16 / 50 pairs (32.0%)** were visually distinct lesions (`No`). All 16 non-duplicates came from mixed-diagnosis clusters (`0 / 16` true duplicates), confirming that mixed-label pHash matches represent false-positive hash collisions rather than identical lesions and validating their exclusion.
@@ -57,7 +58,7 @@ Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0
 
 Both external evaluation tables in `results/` (`fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` and `fitzpatrick17k_between_group_diff_95ci_dedup2216.csv`) are generated in a single clean run of `notebooks/step4_clean_evaluation.ipynb` using `BOOTSTRAP_SEED = 42` (`np.random.default_rng(42)`) and `N_BOOT = 2000`, drawing one shared resample index array per skin-type group (`ALL`, `I-II`, `III-IV`, `V-VI`, `Unknown`) and reusing those exact arrays across both tables and all three seeds (`0`, `1`, `2`).
 
-Across all 18 between-group 95% confidence intervals below, 16 straddle zero and only 2 marginal intervals exclude zero (`seed 0`, `I-II minus V-VI` AUROC `[0.0192, 0.2293]`, and `seed 1`, `I-II minus V-VI` Sensitivity `[-0.2245, -0.0473]`). Only the specificity ordering (`I-II` higher than `III-IV` and `V-VI`) is consistent across all three seeds. At the available Fitzpatrick17k `V-VI` sample size (`189` images total, including `38` benign images), most individual group differences cannot be separated from zero.
+Across all 18 between-group 95% confidence intervals below, 16 straddle zero and only 2 intervals exclude zero (`seed 0`, `I-II minus V-VI` AUROC `[0.0192, 0.2293]`, and `seed 1`, `I-II minus V-VI` Sensitivity `[-0.2245, -0.0473]`). Only the specificity ordering (`I-II` higher than `III-IV` and `V-VI`) is consistent across all three seeds. At the available Fitzpatrick17k `V-VI` sample size (`189` images total, including `38` benign images), most individual group differences cannot be separated from zero.
 
 | Seed | Comparison | Metric | Diff | 95% CI |
 | :--- | :--- | :--- | ---: | :--- |
@@ -93,8 +94,7 @@ Across all 18 between-group 95% confidence intervals below, 16 straddle zero and
 
 ### 3.3 Key Takeaways (Like-for-Like Binary Comparison)
 1. **Substantial External Domain Shift:** Comparing identical binary malignant or premalignant versus benign metrics, ResNet-18 drops from **0.8259 ± 0.0021** Balanced Accuracy (**0.9061 ± 0.0019** AUROC) on ISIC 2019 (`N = 2,663`) to **0.6027 ± 0.0124** Balanced Accuracy (**0.6560 ± 0.0117** AUROC) on Fitzpatrick17k (`N = 2,216`).
-2. **Skin-Tone Generalization Patterns:** Across the three skin-type groups (`Type I–II`, `Type III–IV`, `Type V–VI`), only **specificity** decreases monotonically in every seed (mean **0.8044** → **0.7698** → **0.6666**); sensitivity and balanced accuracy are non-monotone in all three seeds, and AUROC is non-monotone in seed 1. Of the 18 between-group differences reported, only 3 exclude zero (seed-0 specificity barely at lower bound `+0.0005`, seed-0 AUROC, and seed-1 sensitivity running higher for `Type V–VI` than `Type I–II`). Skin-type groups also differ in source composition, and `Type V–VI` contains only **38** benign images.
-
+2. **Skin-Tone Generalization Patterns:** Across the three skin-type groups (`Type I–II`, `Type III–IV`, `Type V–VI`), only **specificity** decreases monotonically in every seed (mean **0.8044** → **0.7698** → **0.6666**); sensitivity and balanced accuracy are non-monotone in all three seeds, and AUROC is non-monotone in seed 1. Across all 18 between-group 95% confidence intervals reported in Section 3.2, 16 straddle zero and 2 exclude zero (seed 0 `I-II minus V-VI` AUROC `[0.0192, 0.2293]` and seed 1 `I-II minus V-VI` Sensitivity `[-0.2245, -0.0473]`), so at this sample size (`189` Type V–VI images, including `38` benign) and with differing source composition across groups, most individual group differences cannot be separated from zero.
 ---
 
 ## 4. Repository Structure
@@ -107,7 +107,7 @@ Across all 18 between-group 95% confidence intervals below, 16 straddle zero and
 │   └── step4_clean_evaluation.ipynb                  # Point estimates, 95% bootstrap CIs, & confusion matrix
 ├── manifests/
 │   ├── CLEAN_ISIC2019_FEDERATED_SPLIT_MANIFEST.csv   # 25,261 clean ISIC 2019 images (train/val/test)
-│   ├── mixed_diagnosis_22_clusters.csv               # 66 excluded ISIC 2019 images across 22 mixed-label clusters
+│   ├── mixed_diagnosis_22_clusters.csv               # 65 records (64 in 22 mixed clusters + 1 orphan); 66 total removed
 │   ├── CLEAN_FITZPATRICK17K_MAPPED.csv               # 2,219 clean external Fitzpatrick17k images (history)
 │   ├── CLEAN_FITZPATRICK17K_MAPPED_DEDUP_2216.csv    # 2,216 deduplicated clean external Fitzpatrick17k images
 │   ├── fitzpatrick17k_3_duplicate_md5_resolution.csv # Resolution log for 3 duplicate computed_md5 pairs
