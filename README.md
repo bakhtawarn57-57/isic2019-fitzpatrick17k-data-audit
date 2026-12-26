@@ -53,49 +53,41 @@ Performance is strongest on `VASC` (**0.8933 ± 0.0231**), `NV` (**0.7913 ± 0.0
 ---
 
 ### 3.2 Fitzpatrick17k Clean External Evaluation by Skin-Type Group (`N = 2,216`)
+### External Fairness Evaluation (`dedup2216`, Shared Fixed Bootstrap)
 
-Malignant or premalignant probability on Fitzpatrick17k is computed by summing predicted softmax probabilities across the four malignant or premalignant classes (`MEL`, `BCC`, `AK`, `SCC`, threshold = `0.5`). Deduplication changed no mean by more than `0.0005` relative to the earlier `N = 2,219` files (kept for audit history only): `ALL` sensitivity moved from `0.4246` to `0.4244`, `Type I–II` AUROC from `0.6715` to `0.6719`, `Type III–IV` balanced accuracy from `0.5858` to `0.5856`, and `Type V–VI` remained unchanged to three decimals.
+Both external evaluation tables in `results/` (`fitzpatrick17k_skin_group_3seed_metrics_dedup2216.csv` and `fitzpatrick17k_between_group_diff_95ci_dedup2216.csv`) are generated in a single clean run of `notebooks/step4_clean_evaluation.ipynb` using `BOOTSTRAP_SEED = 42` (`np.random.default_rng(42)`) and `N_BOOT = 2000`, drawing one shared resample index array per skin-type group (`ALL`, `I-II`, `III-IV`, `V-VI`, `Unknown`) and reusing those exact arrays across both tables and all three seeds (`0`, `1`, `2`).
 
-| Fitzpatrick Group | Total (`N`) | Malignant/Premalignant (`n`) | Benign (`n`) | Sensitivity (Mean ± SD) | Specificity (Mean ± SD) | Balanced Accuracy (Mean ± SD) | AUROC (Mean ± SD) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ALL (Clean External)** | **2,216** | 1,808 | 408 | **0.4244 ± 0.0374** | **0.7810 ± 0.0520** | **0.6027 ± 0.0124** | **0.6560 ± 0.0117** |
-| **Type I–II (Light)** | **1,209** | 984 | 225 | **0.4140 ± 0.0341** | **0.8044 ± 0.0512** | **0.6092 ± 0.0181** | **0.6719 ± 0.0151** |
-| **Type III–IV (Medium)** | **727** | 588 | 139 | **0.4013 ± 0.0619** | **0.7698 ± 0.0401** | **0.5856 ± 0.0142** | **0.6290 ± 0.0313** |
-| **Type V–VI (Dark)** | **189** | 151 | 38 | **0.4768 ± 0.0369** | **0.6666 ± 0.0804** | **0.5718 ± 0.0412** | **0.6063 ± 0.0637** |
-
-*Regenerated from the committed 2,216-image external prediction files via `notebooks/step4_clean_evaluation.ipynb` without retraining.*
-*Notes:*
-* The `ALL` row includes **91** images with Unknown Fitzpatrick skin type (`85` malignant or premalignant, only `6` benign), so the three skin-type groups do not sum to `ALL`; no conclusions are drawn from the Unknown subgroup, and specificity comparisons must account for the **38** benign images in `Type V–VI` alongside differences in source composition between groups.
-* For the cross-group duplicate pair, the `scale-2` row was retained and the `scale-4` row was dropped because the `centaur` estimate (`2`) agreed with the retained row, moving one image out of `Type III–IV`.
-* Across the three skin-type groups, only **specificity** decreases monotonically in every seed (`sensitivity` and `balanced accuracy` are non-monotone in all three seeds, and `AUROC` is non-monotone in seed 1), keeping in view the **38** benign images in `Type V–VI` and source-composition differences between groups.
-* * Of the 18 between-group differences reported, only 3 exclude zero: seed-0 specificity (barely, lower bound +0.0005), seed-0 AUROC, and seed-1 sensitivity (in the opposite direction, with V–VI higher than I–II).
-* Any interpretation of the specificity gap must be read alongside the small benign sample in Type V–VI (38 benign images) and differences in source composition across skin-type groups.
-*
-
-#### Between-Group Differences: Sensitivity, Specificity, and AUROC (`N = 2,216`, Point Estimate & 95% Bootstrap CI)
-
-Computed from `results/predictions/fitzpatrick17k_predictions_dedup2216_seed{0,1,2}.csv` (`2,000` group-level bootstrap resamples, `seed = 42`; saved in `results/fitzpatrick17k_between_group_diff_95ci_dedup2216.csv`).
+Across all 18 between-group 95% confidence intervals below, 16 straddle zero and only 2 marginal intervals exclude zero (`seed 0`, `I-II minus V-VI` AUROC `[0.0192, 0.2293]`, and `seed 1`, `I-II minus V-VI` Sensitivity `[-0.2245, -0.0473]`). Only the specificity ordering (`I-II` higher than `III-IV` and `V-VI`) is consistent across all three seeds. At the available Fitzpatrick17k `V-VI` sample size (`189` images total, including `38` benign images), most individual group differences cannot be separated from zero.
 
 | Seed | Comparison | Metric | Diff | 95% CI |
-| :---: | :--- | :--- | :---: | :---: |
-| 0 | `I-II` minus `V-VI` | Sensitivity | -0.0230 | [-0.1107, 0.0631] |
-| 0 | `I-II` minus `V-VI` | Specificity | +0.1677 | [0.0005, 0.3455] |
-| 0 | `I-II` minus `V-VI` | AUROC | +0.1270 | [0.0200, 0.2317] |
-| 0 | `I-II` minus `III-IV` | Sensitivity | -0.0256 | [-0.0771, 0.0261] |
-| 0 | `I-II` minus `III-IV` | Specificity | +0.0200 | [-0.0752, 0.1126] |
-| 0 | `I-II` minus `III-IV` | AUROC | +0.0093 | [-0.0599, 0.0751] |
-| 1 | `I-II` minus `V-VI` | Sensitivity | -0.1375 | [-0.2179, -0.0480] |
-| 1 | `I-II` minus `V-VI` | Specificity | +0.1380 | [-0.0151, 0.2987] |
-| 1 | `I-II` minus `V-VI` | AUROC | -0.0081 | [-0.1132, 0.1002] |
-| 1 | `I-II` minus `III-IV` | Sensitivity | +0.0134 | [-0.0382, 0.0610] |
-| 1 | `I-II` minus `III-IV` | Specificity | +0.0452 | [-0.0383, 0.1307] |
-| 1 | `I-II` minus `III-IV` | AUROC | +0.0633 | [-0.0022, 0.1277] |
-| 2 | `I-II` minus `V-VI` | Sensitivity | -0.0281 | [-0.1178, 0.0552] |
-| 2 | `I-II` minus `V-VI` | Specificity | +0.1076 | [-0.0312, 0.2665] |
-| 2 | `I-II` minus `V-VI` | AUROC | +0.0777 | [-0.0277, 0.1861] |
-| 2 | `I-II` minus `III-IV` | Sensitivity | +0.0500 | [-0.0025, 0.0977] |
-| 2 | `I-II` minus `III-IV` | Specificity | +0.0387 | [-0.0408, 0.1194] |
-| 2 | `I-II` minus `III-IV` | AUROC | +0.0561 | [-0.0061, 0.1228] |
+| :--- | :--- | :--- | ---: | :--- |
+| 0 | I-II minus V-VI | Sensitivity | -0.0230 | [-0.1080, 0.0590] |
+| 0 | I-II minus V-VI | Specificity | 0.1677 | [-0.0140, 0.3429] |
+| 0 | I-II minus V-VI | AUROC | 0.1270 | [0.0192, 0.2293] |
+| 0 | I-II minus III-IV | Sensitivity | -0.0256 | [-0.0768, 0.0251] |
+| 0 | I-II minus III-IV | Specificity | 0.0200 | [-0.0730, 0.1080] |
+| 0 | I-II minus III-IV | AUROC | 0.0093 | [-0.0559, 0.0745] |
+| 1 | I-II minus V-VI | Sensitivity | -0.1375 | [-0.2245, -0.0473] |
+| 1 | I-II minus V-VI | Specificity | 0.1380 | [-0.0170, 0.3038] |
+| 1 | I-II minus V-VI | AUROC | -0.0081 | [-0.1185, 0.1079] |
+| 1 | I-II minus III-IV | Sensitivity | 0.0134 | [-0.0376, 0.0601] |
+| 1 | I-II minus III-IV | Specificity | 0.0452 | [-0.0414, 0.1287] |
+| 1 | I-II minus III-IV | AUROC | 0.0633 | [-0.0040, 0.1264] |
+| 2 | I-II minus V-VI | Sensitivity | -0.0281 | [-0.1130, 0.0598] |
+| 2 | I-II minus V-VI | Specificity | 0.1076 | [-0.0431, 0.2554] |
+| 2 | I-II minus V-VI | AUROC | 0.0777 | [-0.0298, 0.1882] |
+| 2 | I-II minus III-IV | Sensitivity | 0.0500 | [-0.0009, 0.1014] |
+| 2 | I-II minus III-IV | Specificity | 0.0387 | [-0.0420, 0.1201] |
+| 2 | I-II minus III-IV | AUROC | 0.0561 | [-0.0121, 0.1174] |
+
+### Manifest Reconciliation and Audit Scope
+
+- Repaired `manifests/mixed_diagnosis_22_clusters.csv` (rejoining the split `md5_hash` line on `ISIC_0069663` to `00e53bfd87eaf242bd0a9895693adea1`) contains **65 records** (`66` physical lines including header): **64 images** across 22 genuine mixed-diagnosis duplicate clusters plus **1 singleton/orphan record** (`ISIC_0069663` in `DUP_GRP_22896`). In total, **66 images** were removed from the `25,327` ISIC 2019 training images, leaving `25,261` clean rows (`25,327 - 66 = 25,261`, enforced via assertions in `notebooks/step1_Audit_and_checks.ipynb`).
+- Raw source images are not committed to this repository, so verification against the committed audit and split manifests is the strongest check available in-repo.
+-
+
+
+
 
 ---
 
