@@ -1,19 +1,19 @@
-seed,comparison,metric,diff,ci_low,ci_high
-0,I-II minus V-VI,Sensitivity,-0.023,-0.1107,0.0631
-0,I-II minus V-VI,Specificity,0.1677,0.0005,0.3455
-0,I-II minus V-VI,AUROC,0.127,0.02,0.2317
-0,I-II minus III-IV,Sensitivity,-0.0256,-0.0771,0.0261
-0,I-II minus III-IV,Specificity,0.02,-0.0752,0.1126
-0,I-II minus III-IV,AUROC,0.0093,-0.0599,0.0751
-1,I-II minus V-VI,Sensitivity,-0.1375,-0.2179,-0.048
-1,I-II minus V-VI,Specificity,0.138,-0.0151,0.2987
-1,I-II minus V-VI,AUROC,-0.0081,-0.1132,0.1002
-1,I-II minus III-IV,Sensitivity,0.0134,-0.0382,0.061
-1,I-II minus III-IV,Specificity,0.0452,-0.0383,0.1307
-1,I-II minus III-IV,AUROC,0.0633,-0.0022,0.1277
-2,I-II minus V-VI,Sensitivity,-0.0281,-0.1178,0.0552
-2,I-II minus V-VI,Specificity,0.1076,-0.0312,0.2665
-2,I-II minus V-VI,AUROC,0.0777,-0.0277,0.1861
-2,I-II minus III-IV,Sensitivity,0.05,-0.0025,0.0977
-2,I-II minus III-IV,Specificity,0.0387,-0.0408,0.1194
-2,I-II minus III-IV,AUROC,0.0561,-0.0061,0.1228
+seed,comparison,metric,diff,ci_95
+0,I-II minus V-VI,Sensitivity,-0.02304420395197332,"[-0.1080, 0.0590]"
+0,I-II minus V-VI,Specificity,0.16771929824561405,"[-0.0140, 0.3429]"
+0,I-II minus V-VI,AUROC,0.12699215959279386,"[0.0192, 0.2293]"
+0,I-II minus III-IV,Sensitivity,-0.02563464410154309,"[-0.0768, 0.0251]"
+0,I-II minus III-IV,Specificity,0.020047961630695443,"[-0.0730, 0.1080]"
+0,I-II minus III-IV,AUROC,0.009325555649722927,"[-0.0559, 0.0745]"
+1,I-II minus V-VI,Sensitivity,-0.13749125074032192,"[-0.2245, -0.0473]"
+1,I-II minus V-VI,Specificity,0.1380116959064327,"[-0.0170, 0.3038]"
+1,I-II minus V-VI,AUROC,-0.008068239030246782,"[-0.1185, 0.1079]"
+1,I-II minus III-IV,Sensitivity,0.013418782147005148,"[-0.0376, 0.0601]"
+1,I-II minus III-IV,Specificity,0.04524380495603508,"[-0.0414, 0.1287]"
+1,I-II minus III-IV,AUROC,0.0632837403546549,"[-0.0040, 0.1264]"
+2,I-II minus V-VI,Sensitivity,-0.02805820276745813,"[-0.1130, 0.0598]"
+2,I-II minus V-VI,Specificity,0.10760233918128659,"[-0.0431, 0.2554]"
+2,I-II minus V-VI,AUROC,0.07774583018863768,"[-0.0298, 0.1882]"
+2,I-II minus III-IV,Sensitivity,0.05000414800066366,"[-0.0009, 0.1014]"
+2,I-II minus III-IV,Specificity,0.03868904876099122,"[-0.0420, 0.1201]"
+2,I-II minus III-IV,AUROC,0.056100500717726764,"[-0.0121, 0.1174]"
