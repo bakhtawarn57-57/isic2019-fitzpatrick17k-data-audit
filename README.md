@@ -86,6 +86,7 @@ Across all 18 between-group 95% confidence intervals below, 16 straddle zero and
 - Repaired `manifests/mixed_diagnosis_22_clusters.csv` (rejoining the split `md5_hash` line on `ISIC_0069663` to `00e53bfd87eaf242bd0a9895693adea1`) contains **65 records** (`66` physical lines including header): **64 images** across 22 genuine mixed-diagnosis duplicate clusters plus **1 singleton/orphan record** (`ISIC_0069663` in `DUP_GRP_22896`). In total, **66 images** were removed from the `25,327` ISIC 2019 training images, leaving `25,261` clean rows (`25,327 - 66 = 25,261`, enforced via assertions in `notebooks/step1_Audit_and_checks.ipynb`).
 - Raw source images are not committed to this repository, so verification against the committed audit and split manifests is the strongest check available in-repo.
 -
+- Clean Colab execution: `notebooks/step1_Audit_and_checks.ipynb` and `notebooks/step4_clean_evaluation.ipynb` clone this repository directly into a local Colab directory (`REPO_ROOT` / `REPO_DIR`) without Google Drive mounts or external Drive paths, reading manifests from `manifests/` and evaluating committed `N = 2,216` prediction CSVs (`results/predictions/fitzpatrick17k_predictions_dedup2216_seed{0,1,2}.csv`) with `BOOTSTRAP_SEED = 42` and `N_BOOT = 2000`.
 
 
 
