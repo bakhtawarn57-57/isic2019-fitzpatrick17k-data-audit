@@ -135,4 +135,28 @@ Across all 18 between-group 95% confidence intervals below, 16 straddle zero and
   - `best_resnet18_seed0.pt` (epoch 8) — `44803211 bytes`, `sha256:d1f9f07a0da53504642f929521fb8c16973bcf58d07d1ff431f8980374c348dc`
   - `best_resnet18_seed1.pt` (epoch 10) — `44803211 bytes`, `sha256:9fc91598e6639a779795eb13beefe3228cf521ced89c971f4d133c967d554835`
   - `best_resnet18_seed2.pt` (epoch 6) — `44803211 bytes`, `sha256:e720476328041bce2615ebe56ff64e10b66b37f9bfd8ccedffb980988d466f4b`
+
+- ## 6.  4-Client FedAvg Baseline (ISIC 2019)
+
+- **Backbone:** ImageNet-pretrained ResNet-18 (`resnet18-f37072fd.pth`)
+- **Setup:** 4 clients, 10 communication rounds, 3 seeds (`0`, `1`, `2`)
+- **Split sizes:** `train = 20,107` | `val = 2,491` | `test = 2,663`
+- **Client sizes (imbalance):**
+  - `Client_1_HAM10000`: `8,016` (39.9%)
+  - `Client_2_BCN20000`: `9,769` (48.6%)
+  - `Client_3_MSK_Legacy_Inferred`: `1,656` (8.2%)
+  - `Client_4_Legacy_Unverified`: `666` (3.3%)
+
+Note: Training volume is heavily skewed toward `Client_2_BCN20000` and `Client_1_HAM10000` (88.5% combined), while `Client_3_MSK_Legacy_Inferred` and `Client_4_Legacy_Unverified` together account for 11.5% of the training split.
+
+### ISIC 2019 Test Results
+
+| Seed | Test Loss | Balanced Accuracy (`bacc`) | Macro F1 (`macro_f1`) |
+| --- | --- | --- | --- |
+| `0` | `1.0344` | `0.4714` | `0.4955` |
+| `1` | `0.9951` | `0.4902` | `0.5018` |
+| `2` | `1.0124` | `0.4876` | `0.4842` |
+| **Mean ± SD (sample)** | **`1.0140 ± 0.0197`** | **`0.4831 ± 0.0102`** | **`0.4938 ± 0.0089`** |
+
+Saved summary: `results/fedavg/fedavg_isic2019_test_summary.csv`
 - **Prediction files:** Six saved prediction CSVs (3 ISIC 2019 test + 3 Fitzpatrick17k, seeds `0`, `1`, `2`) are stored under `results/predictions/` and were used to regenerate the `N = 2,216` external tables without retraining.
